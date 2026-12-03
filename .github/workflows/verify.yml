@@ -1,0 +1,89 @@
+name: Verify page 27
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['RESULTS.md', 'evidence/**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: page27-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        series: [jammy, noble]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Run the distribution's Evince
+        run: ./run.sh "${{ matrix.series }}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: render-${{ matrix.series }}
+          path: results/${{ matrix.series }}/
+          if-no-files-found: warn
+          retention-days: 30
+  report:
+    if: ${{ !cancelled() }}
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: render-*
+          path: downloads
+      - name: Assemble Markdown report and images
+        run: |
+          mkdir -p results
+          for series in jammy noble; do
+            if test -d "downloads/render-$series"; then mv "downloads/render-$series" "results/$series"; fi
+          done
+          python3 report.py results public
+          sed -n '1,/^## /{ /^## /d; p; }' public/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: page27-report
+          path: public/
+          retention-days: 30
+  publish:
+    needs: report
+    if: ${{ !cancelled() && needs.report.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: page27-report
+          path: publish-report
+      - name: Publish evidence for the tested source revision
+        run: |
+          if ! git diff --quiet "$GITHUB_SHA" HEAD -- . ':!evidence/**' ':!RESULTS.md'; then
+            echo "A newer source revision exists; its run will publish." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p evidence
+          rsync -a --delete publish-report/evidence/ evidence/
+          cp publish-report/RESULTS.md RESULTS.md
+          git add RESULTS.md evidence
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish page 27 results for ${GITHUB_SHA:0:10}"
+            git push origin HEAD:main
+          fi
