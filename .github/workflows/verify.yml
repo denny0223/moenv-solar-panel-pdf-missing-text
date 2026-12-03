@@ -24,6 +24,15 @@ jobs:
           persist-credentials: false
       - name: Run the distribution's Evince
         run: ./run.sh "${{ matrix.series }}"
+      - name: View the complete HTML export in Chromium
+        if: ${{ !cancelled() }}
+        run: |
+          test -f results/${{ matrix.series }}/latest/slide-27.html || exit 0
+          if test -z "$(fc-list :lang=zh-tw)" || ! /usr/bin/python3 -c "from PIL import Image"; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y fonts-noto-cjk python3-pil
+          fi
+          /usr/bin/python3 experiment/preview_html.py "results/${{ matrix.series }}/latest"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

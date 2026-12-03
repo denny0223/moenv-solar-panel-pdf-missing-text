@@ -4,6 +4,16 @@
 
 [查看最近一次 CI 的 RESULTS.md](RESULTS.md) · [歷次 GitHub Actions](https://github.com/denny0223/evince-page27-repro/actions/workflows/verify.yml) · [環境部官方 PDF](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8) · [討論回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3) · [對照截圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)
 
+## 最短的外觀重現方法
+
+在裝有 Poppler 工具的 Linux 上，將官方原檔命名為 `source.pdf`。以下指令轉出第 27 頁的 HTML，並保留同一目錄的背景圖。
+
+```sh
+pdftohtml -c -f 27 -l 27 source.pdf slide.html
+```
+
+開啟 `slide-27.html` 能看到由瀏覽器疊上的標題與表頭。單獨開啟 `slide027.png`，紅框、紅章、格線、月份及數值都在，標題、單位與中央兩個表頭一起消失。這條路徑可以直接比對兩種輸出。當事人是否用過 PDF 轉 HTML 或取出背景圖，仍待原始檔與操作紀錄確認。
+
 ## 在本機重跑
 
 Linux 需要 Bash、Docker、Python 3、curl、sha256sum 與系統 CA 憑證。在 repo 根目錄執行以下指令。
@@ -13,6 +23,8 @@ Linux 需要 Bash、Docker、Python 3、curl、sha256sum 與系統 CA 憑證。�
 ./run.sh noble
 python3 report.py results local-report
 ```
+
+若希望重製整個 HTML 網頁的瀏覽器截圖，可使用裝有 Chrome 或 Chromium、繁體中文字型與 Pillow 的主機，執行 `python3 experiment/preview_html.py results/jammy/latest`，再重新產生報告。
 
 每次執行下載相同官方 PDF，檢查 SHA-256，從 GitHub Release 下載已封存的 amd64 Ubuntu 測試映像，驗證壓縮檔 SHA-256 和 Docker 映像 ID，再以全新的使用者設定啟動 Evince。實驗容器執行時關閉網路。也能從本機讀入已下載的原檔。
 
@@ -30,6 +42,7 @@ python3 report.py results local-report
 | 在 Evince 按 Ctrl+S 儲存副本、再以 Evince 開啟 | 副本與原檔的 SHA-256、重開的截圖、MuPDF 對相同副本的渲染 |
 | 在 Evince 按 Ctrl+P，透過 GTK「Print to File」得到 PDF，再以 Evince 開啟 | GTK 對話框、輸出檔資訊、重開的截圖、MuPDF 對列印檔的渲染 |
 | 在表身的數值上按右鍵，選「另存圖片」 | 另存圖片的尺寸、表頭，及與 PDF 內嵌點陣圖的逐像素比較 |
+| 用 Poppler 轉出 HTML，同時檢查背景 PNG | HTML 定位文字、背景 PNG、在 Chromium 載入兩者的截圖 |
 | 直接用 MuPDF 和 Poppler/Cairo 畫出官方原檔 | 原始整頁與獨立引擎對照 |
 
 在 1440 × 900 的虛擬 X11 螢幕上，Openbox 管理真正的 Evince 視窗。程式以紅框的上下緣找出投影片，要求連續兩張穩定畫面，再量測標題、單位、兩個中央表頭。月份、表身、右側表頭和紅章用來確認頁面與位置。原始視窗和量測 JSON 可公開逐一檢查。影像校準使用正常頁、人工遮掉全部或單一目標的對照、全白錯誤畫面；這些人工對照僅用於測試判讀。

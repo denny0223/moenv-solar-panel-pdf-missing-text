@@ -16,6 +16,7 @@ from gi.repository import GLib, Gtk
 from PIL import Image, ImageChops, ImageDraw
 
 from capture import capture, find_page
+from html_case import export_html
 from measure import TARGETS, measure, normalize, record
 
 OUT = Path("/out")
@@ -95,8 +96,26 @@ def save_table_image(wid):
     command(["xdotool", "mousemove", str(round(x0 + (x1-x0)*0.32)),
              str(round(y0 + (y1-y0)*0.54)), "click", "3"])
     time.sleep(0.35)
-    # The Evince context menu has the mnemonic "_Save Image As…".
-    key("s")
+    command(["scrot","-o",str(OUT / "table-menu.screen.png")])
+    import pyatspi
+    def choose_menu_item():
+        def match(obj):
+            return (obj.getRole() == pyatspi.ROLE_MENU_ITEM and
+                    (obj.name or "").replace("_","").startswith("Save Image As"))
+        for app in pyatspi.Registry.getDesktop(0):
+            if app and (app.name or "").lower() == "evince":
+                item = pyatspi.findDescendant(app, match)
+                if item and item.queryAction().doAction(0):
+                    return True
+        return False
+    try:
+        wait_for(choose_menu_item, "Save Image As menu item", 4)
+    except Exception:
+        # From the menu end: Open Containing Folder, Copy Image, Save Image As.
+        key("End")
+        key("Up")
+        key("Up")
+        key("Return")
     dialog = wait_for(lambda: window(r"Save Image"), "Save Image dialog", 8)
     activate(dialog)
     destination = RUN / "table.png"
@@ -262,6 +281,7 @@ def main():
         attempt("original-mupdf", lambda: independent(SOURCE, 27, "original-mupdf"))
         attempt("original-cairo", lambda: independent(SOURCE, 27, "original-cairo", "cairo"))
         attempt("calibration", calibrate)
+        attempt("html-background", lambda: export_html(SOURCE, OUT))
         original = opened(SOURCE, 27)
         attempt("open", lambda: image_result("open"))
         saved = attempt("save-dialog", lambda: save_copy(original))

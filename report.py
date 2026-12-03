@@ -41,6 +41,7 @@ def main():
                   f"[實驗程式 {sha[:10]}](https://github.com/{repo}/tree/{sha})", ""]
     body = []
     tally = dict.fromkeys(RESULTS, 0)
+    html_cases = []
     for series, distro in SERIES.items():
         source = args.input / series
         if (source / "latest").is_dir():
@@ -48,7 +49,7 @@ def main():
         target = assets / series
         target.mkdir(exist_ok=True)
         for path in sorted(source.glob("*")):
-            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"}:
+            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"} or path.name == "slide-27.html":
                 shutil.copy2(path, target / path.name)
         if not any(target.iterdir()):
             (target / "status.txt").write_text("本次工作未取得輸出，詳見 CI 紀錄。\n")
@@ -81,6 +82,19 @@ def main():
                               link(key+".screen.png", "原始視窗"), link(key+".paper.png", "原始紙面"),
                               link(key+".json", "像素量測")])
             body.append(f"| {desc} | {RESULTS[result]} | {evidence} |")
+        html_data = read_json(target / "html-text.json")
+        html_image = read_json(target / "slide027.json").get("result")
+        confirmed = (calibrated and html_image == "candidate" and
+                     len(html_data.get("contains", {})) == 4 and all(html_data["contains"].values()))
+        if html_data:
+            if confirmed:
+                html_cases.append((series, distro, versions.get("poppler-utils", "?")))
+            body += ["", "**Poppler 輸出 HTML。** "
+                + ("單獨開啟背景 PNG 符合四處缺字特徵。HTML 的文字節點保有四處原文。 " if confirmed
+                   else "此環境的背景圖與 HTML 文字狀態請參見量測。 ")
+                + links([link("html.screen.png","瀏覽器中的完整網頁"),link("slide027.png","單獨的背景圖"),
+                         link("slide-27.html","HTML 原始碼"),link("html-text.json","文字節點"),
+                         link("slide027.json","背景像素量測"),link("browser.txt","瀏覽器版本")])]
         table = read_json(target / "table-image.json")
         if table:
             w, h = table["size"]
@@ -124,7 +138,17 @@ def main():
     body += ["| 操作 | 判定 | 證據 |", "|---|---|---|",
              f"| 以現場版桌面的 Evince 開啟原檔第 27 頁（簡報模式） | {RESULTS[point]} | {vm_links or '—'} |", ""]
     lines += ["檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。", ""]
-    lines += ["容器共 14 項。"+"、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
+    if html_cases:
+        versions = "、".join(f"{distro}（poppler-utils `{v}`）" for _, distro, v in html_cases)
+        ex = html_cases[0][0]
+        lines += [f"**可產生相同外觀的操作：** {versions} 執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG。"
+                  "PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。"
+                  "原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。", ""]
+        if (assets/ex/"html.crop.png").exists():
+            lines += ["| 在瀏覽器開啟完整 HTML | 單獨開啟同份 HTML 使用的 PNG |",
+                      "|---|---|",
+                      f"| ![完整 HTML 的表頭](evidence/{ex}/html.crop.png) | ![單獨背景圖的表頭](evidence/{ex}/slide027.crop.png) |", ""]
+    lines += ["容器的 Evince 與獨立渲染對照共 14 項。"+"、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
     lines += [f"QEMU 桌面檢查 1 項。{RESULTS[point]}。", ""]
     if tally["visible"] == len(SERIES) * len(ROWS):
         lines += ["兩個環境的三種 Evince 操作與獨立渲染對照皆可見目標文字。本輪未重現討論圖中的缺字。", ""]
