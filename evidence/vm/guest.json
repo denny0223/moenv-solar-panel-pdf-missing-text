@@ -1,0 +1,16 @@
+{
+  "os": "Ubuntu 22.04.5 LTS",
+  "kernel": "6.8.0-40-generic",
+  "session": "x11",
+  "desktop": "ubuntu:GNOME",
+  "gdk": "x11",
+  "packages": {
+    "evince": "42.3-0ubuntu3.1",
+    "libpoppler-glib8": "22.02.0-2ubuntu0.5",
+    "libcairo2": "1.16.0-5ubuntu2",
+    "libfreetype6": "2.11.1+dfsg-1ubuntu0.2",
+    "gnome-shell": "42.9-0ubuntu2.2",
+    "mutter-common": "42.9-0ubuntu8"
+  },
+  "input_sha256": "122b32a3c57ca4641a9c660ea484631dc6c048396dd70e9f71259d5fc7e1063d"
+}

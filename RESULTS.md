@@ -16,7 +16,7 @@ Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-u
 
 容器的 Evince 與獨立渲染對照共 14 項。文字完整 14 項。
 
-QEMU 桌面檢查 1 項。未取得結果。
+QEMU 桌面檢查 1 項。文字完整。
 
 在兩個容器環境中，直接開啟原檔、重開儲存的副本、重開列印產生的 PDF，三條 Evince 路徑都保留標題、單位與中央兩個表頭。
 
@@ -66,9 +66,11 @@ evince `46.3.1-0ubuntu1.1`、libpoppler-glib8t64 `24.02.0-1ubuntu9.11`、libcair
 
 ## Ubuntu 22.04.5 Desktop Live ISO／QEMU
 
+客體桌面工作階段為 `x11`，GTK 使用 `x11`，Evince `42.3-0ubuntu3.1`、Poppler GLib `22.02.0-2ubuntu0.5`。 QEMU 使用 `kvm` 與 `virtio-vga (2D)`。
+
 | 操作 | 判定 | 證據 |
 |---|---|---|
-| 以現場版桌面的 Evince 開啟原檔第 27 頁（簡報模式） | 未取得結果 | [虛擬顯示卡原始畫面](evidence/vm/open.screen.png) · [ISO 與 QEMU 版本](evidence/vm/host.json) · [啟動紀錄](evidence/vm/serial.txt) |
+| 以現場版桌面的 Evince 開啟原檔第 27 頁（簡報模式） | 文字完整 | [虛擬顯示卡原始畫面](evidence/vm/open.screen.png) · [整頁](evidence/vm/open.png) · [標題與表頭](evidence/vm/open.crop.png) · [客體套件與檔案雜湊](evidence/vm/guest.json) · [ISO 與 QEMU 版本](evidence/vm/host.json) · [像素量測](evidence/vm/open.json) |
 
 ## 判讀範圍
 
