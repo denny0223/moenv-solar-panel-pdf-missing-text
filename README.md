@@ -14,6 +14,8 @@ pdftohtml -c -f 27 -l 27 source.pdf slide.html
 
 開啟 `slide-27.html` 能看到由瀏覽器疊上的標題與表頭。單獨開啟 `slide027.png`，紅框、紅章、格線、月份及數值都在，標題、單位與中央兩個表頭一起消失。這條路徑可以直接比對兩種輸出。當事人是否用過 PDF 轉 HTML 或取出背景圖，仍待原始檔與操作紀錄確認。
 
+原檔先畫表格圖片，再用兩個白色矩形蓋住圖片的舊表頭，最後疊上新的 PDF 文字。轉出的背景圖裡仍有白色矩形。要查原檔的繪圖順序，可執行 `mutool trace source.pdf 27`。若要和 1536 × 864 的整頁影像比對，可在上述 `pdftohtml` 指令加入 `-zoom 1.6`。
+
 ## 在本機重跑
 
 Linux 需要 Bash、Docker、Python 3、curl、sha256sum 與系統 CA 憑證。在 repo 根目錄執行以下指令。

@@ -1,5 +1,6 @@
 """Build a self-contained Markdown report and public evidence from fresh run directories."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -49,7 +50,7 @@ def main():
         target = assets / series
         target.mkdir(exist_ok=True)
         for path in sorted(source.glob("*")):
-            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"} or path.name in {"slide-27.html", "printed-page27.pdf"}:
+            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"} or path.name in {"slide-27.html", "printed-page27.pdf", "page27.trace.xml"}:
                 shutil.copy2(path, target / path.name)
         if not any(target.iterdir()):
             (target / "status.txt").write_text("本次工作未取得輸出，詳見 CI 紀錄。\n")
@@ -100,7 +101,8 @@ def main():
             w, h = table["size"]
             same = "像素與 PDF 內嵌點陣圖完全相同" if table["matches_embedded_pixels"] else "像素有差異"
             body += ["", f"在表格數值上按右鍵，選擇「另存圖片」得到 {w} × {h} 圖片，{same}。 "
-                     + links([link("table-image.png","另存出的圖片"),link("table-image.crop.png","圖片中的原表頭")])]
+                     + links([link("table-image.png","另存出的圖片"),link("table-image.crop.png","圖片中的原表頭"),
+                              link("table-image.json","逐像素比對"),link("page27.trace.xml","PDF 繪圖順序")])]
         hashes = read_json(target / "hashes.json")
         if hashes.get("input") and hashes.get("copy"):
             equality = "逐位元相同" if hashes["input"] == hashes["copy"] else "位元內容有差異"
@@ -142,13 +144,21 @@ def main():
     if html_cases:
         versions = "、".join(f"{distro}（poppler-utils `{v}`）" for _, distro, v in html_cases)
         ex = html_cases[0][0]
-        lines += [f"{versions} 都能重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。**"
+        lines += [f"{versions} 可重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。** "
                   "PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。"
                   "原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。", ""]
+        png_hashes = {hashlib.sha256((assets/s/"slide027.png").read_bytes()).hexdigest() for s, _, _ in html_cases}
+        if len(html_cases) > 1 and len(png_hashes) == 1:
+            lines += [f"兩個版本產生的背景 PNG 逐位元相同，SHA-256 為 `{next(iter(png_hashes))}`。", ""]
         if (assets/ex/"html.crop.png").exists():
             lines += ["| 在瀏覽器開啟完整 HTML | 單獨開啟同份 HTML 使用的 PNG |",
                       "|---|---|",
                       f"| ![完整 HTML 的表頭](evidence/{ex}/html.crop.png) | ![單獨背景圖的表頭](evidence/{ex}/slide027.crop.png) |", ""]
+        source_image = read_json(assets/ex/"table-image.json")
+        if source_image.get("matches_embedded_pixels") and (assets/ex/"page27.trace.xml").exists():
+            lines += ["**為什麼兩個表頭會留白？** 官方 PDF 先畫出自帶表頭的點陣表格，在兩處舊表頭上畫白色矩形，再疊上新的 PDF 文字。"
+                      "HTML 的背景 PNG 保留白色矩形，新表頭和右下角頁碼 27 則寫在 HTML 的文字節點裡。 "
+                      f"[內嵌表格的原表頭](evidence/{ex}/table-image.crop.png) · [第 27 頁繪圖指令](evidence/{ex}/page27.trace.xml) · [HTML 文字](evidence/{ex}/html-text.json)", ""]
     lines += ["容器的 Evince 與獨立渲染對照共 14 項。"+"、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
     lines += [f"QEMU 桌面檢查 1 項。{RESULTS[point]}。", ""]
     if tally["visible"] == len(SERIES) * len(ROWS):

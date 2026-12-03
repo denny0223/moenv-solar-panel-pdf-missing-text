@@ -13,6 +13,7 @@ cp /etc/os-release /out/os-release.txt
 printf '%s\n' "$(uname -srm)" "x11/Xvfb; 1440x900; GTK scale 1; LC_ALL=$LC_ALL" > /out/session.txt
 sha256sum /input/source.pdf > /out/input.sha256
 pdffonts -f 27 -l 27 /input/source.pdf > /out/pdf-fonts.txt
+mutool trace /input/source.pdf 27 > /out/page27.trace.xml
 fc-list | sort > /out/fontconfig.txt
 export DISPLAY=:93
 echo "Starting the virtual X11 display"
