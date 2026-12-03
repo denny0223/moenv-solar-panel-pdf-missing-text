@@ -1,10 +1,10 @@
 # 第 27 頁顯示驗證結果
 
-[GitHub Actions 第 47156418261 次執行](https://github.com/denny0223/evince-page27-repro/actions/runs/47156418261) · [實驗程式 d8c520a9be](https://github.com/denny0223/evince-page27-repro/tree/d8c520a9beef1e9703c06a2c89890c277699b9c3)
+[GitHub Actions 執行紀錄](https://github.com/denny0223/evince-page27-repro/actions/runs/47157603615) · [實驗程式 d430d9f925](https://github.com/denny0223/evince-page27-repro/tree/d430d9f9251546ce76f99b7c99904c181c364cc5)
 
 檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。
 
-**可產生相同外觀的操作：** Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG。PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。
+Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 都能重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。**PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。
 
 | 在瀏覽器開啟完整 HTML | 單獨開啟同份 HTML 使用的 PNG |
 |---|---|
@@ -14,7 +14,7 @@
 
 QEMU 桌面檢查 1 項。文字完整。
 
-兩個環境的三種 Evince 操作與獨立渲染對照皆可見目標文字。本輪未重現討論圖中的缺字。
+在兩個容器環境中，直接開啟原檔、重開儲存的副本、重開列印產生的 PDF，三條 Evince 路徑都保留標題、單位與中央兩個表頭。
 
 ## Ubuntu 22.04
 
@@ -32,7 +32,7 @@ evince `42.3-0ubuntu3.2`、libpoppler-glib8 `22.02.0-2ubuntu0.15`、libcairo2 `1
 
 **Poppler 輸出 HTML。** 單獨開啟背景 PNG 符合四處缺字特徵。HTML 的文字節點保有四處原文。 [瀏覽器中的完整網頁](evidence/jammy/html.screen.png) · [單獨的背景圖](evidence/jammy/slide027.png) · [HTML 原始碼](evidence/jammy/slide-27.html) · [文字節點](evidence/jammy/html-text.json) · [背景像素量測](evidence/jammy/slide027.json) · [瀏覽器版本](evidence/jammy/browser.txt)
 
-此次儲存的副本與輸入檔 逐位元相同。 [SHA-256](evidence/jammy/hashes.json)
+此次儲存的副本與輸入檔逐位元相同。 [SHA-256](evidence/jammy/hashes.json) · [GTK 列印出的第 27 頁 PDF](evidence/jammy/printed-page27.pdf)
 
 [封存映像與校驗值](evidence/jammy/container.txt) · [完整套件版本](evidence/jammy/packages.tsv) · [顯示環境](evidence/jammy/session.txt) · [原檔內嵌字型](evidence/jammy/pdf-fonts.txt) · [操作紀錄](evidence/jammy/operations.json) · [列印對話框](evidence/jammy/print-dialog.screen.png) · [判讀校準](evidence/jammy/calibration.json)
 
@@ -54,7 +54,7 @@ evince `46.3.1-0ubuntu1.1`、libpoppler-glib8t64 `24.02.0-1ubuntu9.11`、libcair
 
 **Poppler 輸出 HTML。** 單獨開啟背景 PNG 符合四處缺字特徵。HTML 的文字節點保有四處原文。 [瀏覽器中的完整網頁](evidence/noble/html.screen.png) · [單獨的背景圖](evidence/noble/slide027.png) · [HTML 原始碼](evidence/noble/slide-27.html) · [文字節點](evidence/noble/html-text.json) · [背景像素量測](evidence/noble/slide027.json) · [瀏覽器版本](evidence/noble/browser.txt)
 
-此次儲存的副本與輸入檔 逐位元相同。 [SHA-256](evidence/noble/hashes.json)
+此次儲存的副本與輸入檔逐位元相同。 [SHA-256](evidence/noble/hashes.json) · [GTK 列印出的第 27 頁 PDF](evidence/noble/printed-page27.pdf)
 
 [封存映像與校驗值](evidence/noble/container.txt) · [完整套件版本](evidence/noble/packages.tsv) · [顯示環境](evidence/noble/session.txt) · [原檔內嵌字型](evidence/noble/pdf-fonts.txt) · [操作紀錄](evidence/noble/operations.json) · [列印對話框](evidence/noble/print-dialog.screen.png) · [判讀校準](evidence/noble/calibration.json)
 
