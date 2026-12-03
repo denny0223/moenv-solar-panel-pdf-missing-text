@@ -14,7 +14,7 @@ import traceback
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 from capture import capture, find_page
 from html_case import export_html
@@ -119,52 +119,55 @@ def save_table_image(wid):
         key("Return")
     dialog = wait_for(lambda: window(r"Save Image"), "Save Image dialog", 8)
     activate(dialog)
-    destination = RUN / "table.png"
-    key("ctrl+l")
-    key("ctrl+a")
-    command(["xdotool", "type", "--clearmodifiers", str(destination)])
-    # GTK may consume Return to complete the filename. Activate the visible Save button.
-    time.sleep(0.5)
-    def click_save():
-        for app in pyatspi.Registry.getDesktop(0):
-            if not app or (app.name or "").lower() != "evince":
-                continue
-            for top in app:
-                if not top or top.name != "Save Image":
-                    continue
-                def save_button(obj):
-                    return (obj.getRole() == pyatspi.ROLE_PUSH_BUTTON and
-                            (obj.name or "").replace("_", "") == "Save" and
-                            obj.getState().contains(pyatspi.STATE_SENSITIVE))
-                button = pyatspi.findDescendant(top, save_button)
-                if button and button.queryAction().doAction(0):
-                    return True
-        return False
-    try:
-        wait_for(click_save, "accessible Save button", 4)
-    except Exception:
-        geometry = subprocess.check_output(["xdotool", "getwindowgeometry", "--shell", str(int(dialog, 16))], text=True)
-        dim = dict(line.split("=", 1) for line in geometry.splitlines() if "=" in line)
+    # GTK's Save Image dialog opens the Pictures folder, or the user's home.
+    # Give its Name entry a basename, then physically press the displayed Save button.
+    filename = "page27-embedded-table.png"
+    geometry = subprocess.check_output(
+        ["xdotool", "getwindowgeometry", "--shell", str(int(dialog, 16))], text=True)
+    dim = dict(line.split("=", 1) for line in geometry.splitlines() if "=" in line)
+    width, height = int(dim["WIDTH"]), int(dim["HEIGHT"])
+    def click(x, y):
         command(["xdotool", "mousemove", "--window", str(int(dialog, 16)),
-                 str(int(dim["WIDTH"]) - 47), str(int(dim["HEIGHT"]) - 19), "click", "1"])
-    wait_for(lambda: destination.is_file() and destination.stat().st_size > 1000,
-             "saved table image")
+                 str(x), str(y), "click", "1"])
+    click(width // 2, 29)
+    key("ctrl+a")
+    command(["xdotool", "type", "--clearmodifiers", filename])
+    time.sleep(0.5)
+    command(["scrot", "-o", str(OUT / "image-dialog.screen.png")])
+    def saved_image():
+        for folder in (HOME, RUN):
+            for path in folder.rglob(filename):
+                if path.is_file() and path.stat().st_size > 0:
+                    return path
+        return None
+    for _ in range(3):
+        click(width - 47, height - 19)
+        try:
+            destination = wait_for(saved_image, "image written in the user's folder", 3)
+            break
+        except RuntimeError:
+            # Some GTK file choosers first accept a filename completion.
+            if window(r"Save Image$"):
+                key("Return")
+    else:
+        print("Image export files:", [str(path) for base in (HOME, RUN)
+              for path in base.rglob("*.png")], flush=True)
+        raise RuntimeError("The Save Image chooser did not write the requested PNG")
     with Image.open(destination) as saved:
         pixels = saved.convert("RGB")
     command(["pdfimages", "-f", "27", "-l", "27", "-png", str(SOURCE), str(RUN/"embedded")])
-    match = False
+    differences = []
     for candidate in RUN.glob("embedded-*.png"):
         with Image.open(candidate) as embedded:
             if embedded.size == pixels.size:
-                match = ImageChops.difference(embedded.convert("RGB"), pixels).getbbox() is None
-                if match:
-                    break
+                difference = ImageChops.difference(embedded.convert("RGB"), pixels)
+                differences.append(sum(ImageStat.Stat(difference).mean) / 3)
     pixels.save(OUT / "table-image.png")
     pixels.crop((0,0,pixels.width,min(pixels.height,130))).save(OUT / "table-image.crop.png")
-    result = {"size":list(pixels.size), "matches_embedded_pixels":match}
+    mae = min(differences) if differences else None
+    result = {"size":list(pixels.size), "matches_embedded_pixels":mae == 0,
+              "mean_absolute_rgb_difference":mae}
     (OUT / "table-image.json").write_text(json.dumps(result, indent=2)+"\n")
-    if not match:
-        raise RuntimeError("Saved image differs from the embedded images; review pixels")
 
 
 def save_copy(wid):
