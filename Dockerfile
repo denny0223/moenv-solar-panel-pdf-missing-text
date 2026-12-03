@@ -3,7 +3,7 @@ ARG BASE
 FROM ${BASE}
 ARG SNAPSHOT
 ENV DEBIAN_FRONTEND=noninteractive
-RUN --mount=type=secret,id=ca,required=true \
+RUN --mount=type=secret,id=ca,required=true,mode=0444 \
     set -eu; . /etc/os-release; \
     rm -f /etc/apt/sources.list.d/ubuntu.sources; \
     for pocket in "$VERSION_CODENAME" "$VERSION_CODENAME-updates" "$VERSION_CODENAME-security"; do \
