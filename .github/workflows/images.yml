@@ -1,0 +1,63 @@
+name: Freeze Ubuntu environments
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .github/workflows/images.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        series: [jammy, noble]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build the distribution's packaged viewer and archive its image
+        env:
+          SERIES: ${{ matrix.series }}
+        run: |
+          base=$(jq -r --arg s "$SERIES" '.guests[$s].container' experiment/cases.json)
+          docker build --platform linux/amd64 --build-arg "BASE=$base" -t "page27:$SERIES" .
+          mkdir -p frozen
+          docker save "page27:$SERIES" | gzip -1 > "frozen/$SERIES.tar.gz"
+          image=$(docker image inspect "page27:$SERIES" --format '{{.Id}}')
+          sum=$(sha256sum "frozen/$SERIES.tar.gz" | cut -d' ' -f1)
+          jq -n --arg s "$SERIES" --arg base "$base" --arg id "$image" --arg sum "$sum" \
+            '{series:$s,base:$base,image_id:$id,archive_sha256:$sum}' > "frozen/$SERIES.json"
+          docker run --rm --network none "page27:$SERIES" dpkg-query -W > "frozen/$SERIES-packages.tsv"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: frozen-${{ matrix.series }}
+          path: frozen/
+          compression-level: 0
+          retention-days: 7
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: frozen-*
+          path: frozen
+          merge-multiple: true
+      - name: Publish verified environment archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="environment-${GITHUB_SHA:0:12}"
+          cd frozen
+          sha256sum *.tar.gz > SHA256SUMS
+          jq -s 'map({key:.series, value: .}) | from_entries' jammy.json noble.json > images.json
+          echo 'Ubuntu amd64 完整測試映像、SHA-256 及套件清單。使用 repo 的 run.sh 可驗證校驗值並重跑同一環境。' > notes.txt
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Ubuntu Evince environments · ${GITHUB_SHA:0:12}" --notes-file notes.txt \
+            ./*.tar.gz ./*-packages.tsv SHA256SUMS images.json
