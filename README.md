@@ -1,24 +1,58 @@
-# Evince 與環境部光電板簡報第 27 頁
+# 環境部光電板簡報第 27 頁，為什麼在 Threads 上少了表頭？
 
-這個實驗追查一張缺字的簡報截圖。官方 PDF 第 27 頁中，「浸泡情境下模擬溶出結果」、單位及中央兩個表頭是 PDF 文字，月份與數值在一張點陣圖裡。討論圖中前一組內容消失，表身和紅章仍然可見。貼文回覆提到「GNOME Evince 42.3 ?」；發行版、安裝方式及產圖操作仍待確認。
+**用 Poppler 把官方 PDF 轉成 HTML，再單獨開啟它產生的背景 PNG，就能重現討論圖的缺字特徵。** 投影片標題、單位和中央兩個表頭一起消失，月份、數值、紅框和紅章都在。Ubuntu 22.04 和 24.04 產出的背景 PNG 逐位元相同。
 
-[查看最近一次 CI 的 RESULTS.md](RESULTS.md) · [歷次 GitHub Actions](https://github.com/denny0223/evince-page27-repro/actions/workflows/verify.yml) · [環境部官方 PDF](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8) · [討論回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3) · [對照截圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)
+**直接用 Evince 開啟、儲存 PDF 副本，或列印成 PDF 再開啟，文字都完整。** Evince 42.3 和 46.3.1 都測過這三種操作。從 QEMU 啟動 Ubuntu 22.04.5 官方桌面，以內建的 Evince 42.3 開啟原檔，也看得到表頭。江明宗在討論裡提到 Linux 和 Evince。當時上傳的圖片是否也經過 HTML 轉檔，仍需要上傳前的檔案或實際操作步驟才能確認。
 
-## 最短的外觀重現方法
+[完整 CI 報告與並排截圖](RESULTS.md) · [Threads 討論串](https://www.threads.com/share/BrUZrRpiQJ) · [環境部原始 PDF 第 27 頁](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8#page=27)
 
-在裝有 Poppler 工具的 Linux 上，將官方原檔命名為 `source.pdf`。以下指令轉出第 27 頁的 HTML，並保留同一目錄的背景圖。
+## 這串討論在問什麼
+
+環境部在 2025 年 10 月 17 日的《光電板環境衝擊影響評估及因應》簡報中，列出了破碎光電板在不同液體浸泡一個月、三個月後的溶出結果。第 27 頁中央的兩個表頭分別是「浸泡試劑水（pH 6–7）」與「浸泡 TCLP 萃取液（pH 2.88，酸性）」。例如鉛（Pb）那一列的 **0.686 和 1.91 mg/L** 屬於酸性萃取液。少了表頭，讀者仍看得到數字，卻失去了判讀它們所需的實驗條件。[原始投影片](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8#page=27) · [環境部對試驗條件的說明](https://enews.moenv.gov.tw/moenv-news/zh-tw/News/2107)
+
+以下時間均為台灣時間。
+
+1. **2026 年 12 月 2 日，吳山姆（@wuzhaofu1031）提出疑問。** 他質疑流傳圖片曾遭修改，在主文中轉述「另存新檔時誤刪」的說法，追問一般存檔如何只讓局部文字消失。主文附的是有表頭的圖。第二則的手機截圖中，上方「光電毒水比較可怕」配的是缺字圖，下方回覆貼出有表頭的版本。這兩張圖提供了可供複測的差異。[吳山姆主文](https://www.threads.com/@wuzhaofu1031/post/Dgb721lGMCd) · [第二則的對照圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)
+2. **同日，江明宗（@finjon_kiang）回覆他使用 Linux。** 環境部帳號也在主文下提供實驗資料專區。Denny Huang（@denny0223）接著詢問是哪個套件出現這個現象，希望能複測並回報上游。[江明宗的 Linux 回覆](https://www.threads.com/@finjon_kiang/post/Dgb_Fv1kqyT) · [環境部回覆](https://www.threads.com/@moenv.tw/post/DgcJXafkQ6O) · [第一次詢問套件](https://www.threads.com/@denny0223/post/DgcSYZSD43C)
+3. **12 月 3 日 19:00，Denny 再次詢問套件。19:03，江明宗回覆「GNOME Evince 42.3 ?」。** 分享連結指向這則回覆。原文保留了問號，沒有給出發行版、套件來源或從開檔到產圖的步驟。因此本實驗選擇提供 Evince 42.3 的 Ubuntu 22.04 作為候選環境，並用 Ubuntu 24.04 對照。[Denny 的複測請求](https://www.threads.com/@denny0223/post/Dge-PCTGH86) · [江明宗的版本回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3)
+
+## 為什麼白塊和數字會一起留下來
+
+官方 PDF 先畫出一張自帶舊表頭的表格圖片，再用兩個白色矩形覆蓋舊表頭，最後疊上新的 PDF 文字。Poppler 的 `pdftohtml -c` 將白塊與表格畫進背景 PNG，把新表頭、主標題、單位和右下角頁碼 `27` 排在 HTML 裡。瀏覽器同時載入兩者時能看到完整內容。只取 PNG，就會看到白塊和下方數值。[內嵌表格的原表頭](evidence/jammy/table-image.crop.png) · [PDF 繪圖順序](evidence/jammy/page27.trace.xml) · [HTML 文字節點](evidence/jammy/html-text.json)
+
+| CI 在瀏覽器開啟完整 HTML | CI 單獨開啟同一次轉檔的背景 PNG |
+|---|---|
+| ![完整 HTML 中可見主標題、單位、兩個表頭](evidence/jammy/html.crop.png) | ![背景 PNG 中兩個表頭留白，下方月份仍在](evidence/jammy/slide027.crop.png) |
+
+## 怎麼重現
+
+在有 Poppler 工具的 Linux 上，下載官方 PDF，確認 SHA-256，轉出第 27 頁。Ubuntu 的 `pdftohtml` 由 `poppler-utils` 提供。
 
 ```sh
+curl -fL 'https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8' -o source.pdf
+printf '%s  %s\n' '122b32a3c57ca4641a9c660ea484631dc6c048396dd70e9f71259d5fc7e1063d' 'source.pdf' | sha256sum -c -
 pdftohtml -c -f 27 -l 27 source.pdf slide.html
 ```
 
-開啟 `slide-27.html` 能看到由瀏覽器疊上的標題與表頭。單獨開啟 `slide027.png`，紅框、紅章、格線、月份及數值都在，標題、單位與中央兩個表頭一起消失。這條路徑可以直接比對兩種輸出。當事人是否用過 PDF 轉 HTML 或取出背景圖，仍待原始檔與操作紀錄確認。
+在同一個目錄中分別開啟 `slide-27.html` 和 `slide027.png` 即可比對。若要輸出 1536 × 864 的背景圖，可在 `pdftohtml` 指令中加上 `-zoom 1.6`。若要直接檢查 PDF 的繪圖順序，可執行 `mutool trace source.pdf 27`。
 
-原檔先畫表格圖片，再用兩個白色矩形蓋住圖片的舊表頭，最後疊上新的 PDF 文字。轉出的背景圖裡仍有白色矩形。要查原檔的繪圖順序，可執行 `mutool trace source.pdf 27`。若要和 1536 × 864 的整頁影像比對，可在上述 `pdftohtml` 指令加入 `-zoom 1.6`。
+## CI 如何驗證「另存新檔」的不同操作
 
-## 在本機重跑
+| 操作 | 兩個 Ubuntu 容器的實測 |
+|---|---|
+| 用 Evince 開啟原檔 | 第 27 頁文字完整。用 Poppler/Cairo 與 MuPDF 獨立渲染也得到完整頁面。 |
+| `Ctrl+S` 儲存 PDF 副本 | 副本的 SHA-256 與原檔相同。在 Evince 和 MuPDF 重開都能看到文字。 |
+| `Ctrl+P` 用 GTK 列印成 PDF | 產生新的 PDF。在 Evince 和 MuPDF 重開都能看到文字，報告附有實際列印檔。 |
+| 在表格數值上按右鍵「另存圖片」 | 得到 1527 × 611 的圖片，與 PDF 內嵌表格逐像素相同。舊表頭仍在，紅框和紅章都不在這張圖裡。 |
+| `pdftohtml -c` 轉成網頁 | 完整 HTML 可見文字，單獨取背景 PNG 可見缺字特徵。 |
 
-Linux 需要 Bash、Docker、Python 3、curl、sha256sum 與系統 CA 憑證。在 repo 根目錄執行以下指令。
+兩個容器的 Evince 與獨立引擎共 14 項整頁檢查。CI 在 X11／Xvfb 和 Openbox 中操作真正的 Evince。程式用紅框定位投影片，等待連續兩張穩定畫面，再量測標題、單位和兩個表頭。月份、表身、右側表頭與紅章用來確認截到了正確的頁面。每項判定都附有圖像和量測值。[檢視各項結果](RESULTS.md)
+
+**QEMU 驗證完整桌面。** CI 從 Ubuntu 22.04.5 Desktop Live ISO 開機，把官方 PDF 放在另一片唯讀光碟，從客體 GNOME/X11 的 Evince 42.3 開啟第 27 頁，再從虛擬顯示卡擷取畫面。這涵蓋 ISO 隨附的 GNOME、Evince 與相依套件。Wayland、其他套件來源及實體顯示卡需要各自的觀測資料。[QEMU 原始畫面](evidence/vm/open.screen.png) · [客體桌面與套件版本](evidence/vm/guest.json) · [ISO 與加速方式](evidence/vm/host.json)
+
+## 在本機重跑 CI 實驗
+
+在有 Bash、Docker、Python 3、curl 與 `sha256sum` 的 Linux 主機執行以下指令。`run.sh` 會核對 PDF、已封存的 amd64 容器映像及其雜湊，再以全新使用者設定啟動已關閉網路的容器。每次執行都保留獨立目錄，`results/<代號>/latest` 指向本次結果。[映像版本與校驗值](experiment/cases.json)
 
 ```sh
 ./run.sh jammy
@@ -26,34 +60,9 @@ Linux 需要 Bash、Docker、Python 3、curl、sha256sum 與系統 CA 憑證。�
 python3 report.py results local-report
 ```
 
-若希望重製整個 HTML 網頁的瀏覽器截圖，可使用裝有 Chrome 或 Chromium、繁體中文字型與 Pillow 的主機，執行 `python3 experiment/preview_html.py results/jammy/latest`，再重新產生報告。
+打開 `local-report/RESULTS.md` 即可閱讀本機結果。已下載原檔時可用 `./run.sh jammy /path/to/source.pdf results/jammy`。若主機有 Chrome 或 Chromium、繁體中文字型及 Pillow，可先執行 `python3 experiment/preview_html.py results/jammy/latest`，再產生報告，納入完整 HTML 的瀏覽器截圖。
 
-每次執行下載相同官方 PDF，檢查 SHA-256，從 GitHub Release 下載已封存的 amd64 Ubuntu 測試映像，驗證壓縮檔 SHA-256 和 Docker 映像 ID，再以全新的使用者設定啟動 Evince。實驗容器執行時關閉網路。也能從本機讀入已下載的原檔。
-
-```sh
-./run.sh jammy /path/to/original.pdf results/jammy
-```
-
-輸入檔 SHA-256 為 `122b32a3c57ca4641a9c660ea484631dc6c048396dd70e9f71259d5fc7e1063d`。Ubuntu 基底、封存檔雜湊與映像 ID 列在 [cases.json](experiment/cases.json)。每次執行建立獨立的結果目錄，latest 指向本次執行。報告保留整頁、未裁切的 GUI 畫面與像素量測。
-
-## 實驗比較哪些操作
-
-| 操作 | 留存證據 |
-|---|---|
-| Evince 直接開第 27 頁 | X11 原始視窗、整頁、表頭局部圖 |
-| 在 Evince 按 Ctrl+S 儲存副本、再以 Evince 開啟 | 副本與原檔的 SHA-256、重開的截圖、MuPDF 對相同副本的渲染 |
-| 在 Evince 按 Ctrl+P，透過 GTK「Print to File」得到 PDF，再以 Evince 開啟 | GTK 對話框、輸出檔資訊、重開的截圖、MuPDF 對列印檔的渲染 |
-| 在表身的數值上按右鍵，選「另存圖片」 | 另存圖片的尺寸、表頭，及與 PDF 內嵌點陣圖的逐像素比較 |
-| 用 Poppler 轉出 HTML，同時檢查背景 PNG | HTML 定位文字、背景 PNG、在 Chromium 載入兩者的截圖 |
-| 直接用 MuPDF 和 Poppler/Cairo 畫出官方原檔 | 原始整頁與獨立引擎對照 |
-
-在 1440 × 900 的虛擬 X11 螢幕上，Openbox 管理真正的 Evince 視窗。程式以紅框的上下緣找出投影片，要求連續兩張穩定畫面，再量測標題、單位、兩個中央表頭。月份、表身、右側表頭和紅章用來確認頁面與位置。原始視窗和量測 JSON 可公開逐一檢查。影像校準使用正常頁、人工遮掉全部或單一目標的對照、全白錯誤畫面；這些人工對照僅用於測試判讀。
-
-## 用完整的 Ubuntu 桌面交叉驗證
-
-CI 另從官方 Ubuntu 22.04.5 Desktop Live ISO 直接啟動 QEMU。客體使用 ISO 內建的 GNOME 和 Evince。實驗把原 PDF 放入第二片唯讀光碟，從客體實際登入的桌面工作階段啟動 Evince 的第 27 頁簡報模式，再由 QEMU 擷取虛擬顯示卡畫面。報告記錄實際使用 X11 或 Wayland、套件版本、KVM 或 TCG。客體不連網。ISO 與 PDF 均檢查 SHA-256。
-
-在 Ubuntu 主機安裝套件後即可重跑。第一次執行會下載約 4.4 GB 的 ISO，後續沿用快取。可使用 KVM 的 Linux 主機執行較快。
+在 Ubuntu 主機加跑 QEMU 桌面，只需再執行下列指令。第一次會下載約 4.4 GB 的 ISO，之後沿用快取，可用 KVM 加速。
 
 ```sh
 sudo apt-get install qemu-system-x86 xorriso python3-pil curl
@@ -61,8 +70,4 @@ sudo apt-get install qemu-system-x86 xorriso python3-pil curl
 python3 report.py results local-report
 ```
 
-## 能判定的範圍
-
-Ubuntu 22.04 是查驗 42.3 的候選環境，24.04 提供較新版本對照。容器能固定應用程式及相依套件，與宿主共用核心。完整桌面對照涵蓋上述 Ubuntu 現場版及其實際啟動的工作階段。其他發行版、Flatpak、Snap 或客製設定需另外驗證。實體顯示卡問題需要相應硬體。某個環境可以重現，只能證明該路徑足以產生現象。
-
-提供新線索時，以原檔雜湊、Evince 的套件來源與完整版本、桌面與 X11／Wayland、從開檔到上傳圖片的步驟最有幫助。若保有當時另存的 PDF 或尚未經社群平台壓縮的輸出圖片，即可進一步定位缺字發生在哪一步。
+CI 在 pull request 提供報告與 artifacts，在 `main` 發布最新的 `RESULTS.md` 與 `evidence/`。如果取得當時上傳前的圖片或 PDF，最有助於繼續調查的是原檔雜湊、Evince 套件版本及來源，以及從開檔到產圖所按的選單或指令。[歷次 GitHub Actions](https://github.com/denny0223/evince-page27-repro/actions/workflows/verify.yml) · [維護與新增實驗](AGENTS.md)
