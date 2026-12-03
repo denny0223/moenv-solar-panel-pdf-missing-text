@@ -1,0 +1,54 @@
+{
+  "result": "visible",
+  "size": [
+    1421,
+    800
+  ],
+  "regions": {
+    "title": {
+      "state": "present",
+      "ink_ratio": 1.003,
+      "shape_cosine": 0.999
+    },
+    "water": {
+      "state": "present",
+      "ink_ratio": 0.998,
+      "shape_cosine": 0.993
+    },
+    "acid": {
+      "state": "present",
+      "ink_ratio": 0.949,
+      "shape_cosine": 0.984
+    },
+    "unit": {
+      "state": "present",
+      "ink_ratio": 0.979,
+      "shape_cosine": 0.965
+    },
+    "months": {
+      "state": "present",
+      "ink_ratio": 1.015,
+      "shape_cosine": 0.996
+    },
+    "body": {
+      "state": "present",
+      "ink_ratio": 0.999,
+      "shape_cosine": 0.994
+    },
+    "right_header": {
+      "state": "present",
+      "ink_ratio": 1.003,
+      "shape_cosine": 0.994
+    },
+    "stamp": {
+      "state": "present",
+      "ink_ratio": 1.003,
+      "shape_cosine": 0.999
+    }
+  },
+  "footer_rgb": [
+    187,
+    234,
+    212
+  ]
+}

@@ -1,0 +1,16 @@
+Producer:        cairo 1.18.0 (https://cairographics.org)
+CreationDate:    Thu Dec  3 16:56:34 2026 UTC
+Custom Metadata: no
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       no
+Page size:       960 x 540 pts
+Page rot:        0
+File size:       306493 bytes
+Optimized:       no
+PDF version:     1.7

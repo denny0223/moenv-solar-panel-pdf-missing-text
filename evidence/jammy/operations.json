@@ -1,0 +1,14 @@
+{
+  "original-mupdf": "ok",
+  "original-cairo": "ok",
+  "calibration": "ok",
+  "html-background": "ok",
+  "open": "ok",
+  "save-dialog": "ok",
+  "print-dialog": "ok",
+  "table-image": "Timed out: saved table image",
+  "copy-mupdf": "ok",
+  "copy": "ok",
+  "print-mupdf": "ok",
+  "print": "ok"
+}

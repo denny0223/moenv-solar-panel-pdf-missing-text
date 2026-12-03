@@ -1,0 +1,4 @@
+base=ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+archive=https://github.com/denny0223/evince-page27-repro/releases/download/environment-24acda49b0f5/noble.tar.gz
+archive_sha256=06718aa404ca28975238580fa4108ab6df664b1a84243ed5f34a4c37da2bd734
+image=sha256:be738494e1ce8654ae54a78dc60d3f944d2abf7494cfc23722b417fd8769fba0

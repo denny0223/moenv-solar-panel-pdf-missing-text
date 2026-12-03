@@ -1,0 +1,54 @@
+{
+  "result": "candidate",
+  "size": [
+    1440,
+    810
+  ],
+  "regions": {
+    "title": {
+      "state": "absent",
+      "ink_ratio": 0.0,
+      "shape_cosine": 0
+    },
+    "water": {
+      "state": "absent",
+      "ink_ratio": 0.0,
+      "shape_cosine": 0
+    },
+    "acid": {
+      "state": "absent",
+      "ink_ratio": 0.0,
+      "shape_cosine": 0
+    },
+    "unit": {
+      "state": "absent",
+      "ink_ratio": 0.0,
+      "shape_cosine": 0
+    },
+    "months": {
+      "state": "present",
+      "ink_ratio": 0.985,
+      "shape_cosine": 0.986
+    },
+    "body": {
+      "state": "present",
+      "ink_ratio": 1.095,
+      "shape_cosine": 0.988
+    },
+    "right_header": {
+      "state": "present",
+      "ink_ratio": 0.993,
+      "shape_cosine": 0.986
+    },
+    "stamp": {
+      "state": "present",
+      "ink_ratio": 1.007,
+      "shape_cosine": 0.999
+    }
+  },
+  "footer_rgb": [
+    186,
+    233,
+    211
+  ]
+}
