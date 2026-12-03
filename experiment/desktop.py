@@ -233,6 +233,7 @@ def calibrate():
 
 
 def attempt(name, fn):
+    print("Checking", name, flush=True)
     try:
         result = fn()
         status[name] = "ok"

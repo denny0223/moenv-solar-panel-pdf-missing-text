@@ -13,5 +13,23 @@ printf '%s\n' "$(uname -srm)" "x11/Xvfb; 1440x900; GTK scale 1; LC_ALL=$LC_ALL" 
 sha256sum /input/source.pdf > /out/input.sha256
 pdffonts -f 27 -l 27 /input/source.pdf > /out/pdf-fonts.txt
 fc-list | sort > /out/fontconfig.txt
-exec xvfb-run -a -s '-screen 0 1440x900x24 -nolisten tcp' \
-  dbus-run-session -- python3 /experiment/desktop.py
+export DISPLAY=:93
+echo "Starting the virtual X11 display"
+Xvfb "$DISPLAY" -screen 0 1440x900x24 -nolisten tcp -ac > /out/xvfb.log 2>&1 &
+xpid=$!
+trap 'kill "$xpid" 2>/dev/null || true' EXIT
+python3 - <<'DISPLAY_CHECK'
+import ctypes
+import time
+x = ctypes.CDLL("libX11.so.6")
+x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+x.XOpenDisplay.restype = ctypes.c_void_p
+for _ in range(80):
+    if x.XOpenDisplay(None):
+        break
+    time.sleep(0.15)
+else:
+    raise SystemExit("Xvfb did not accept connections")
+DISPLAY_CHECK
+echo "Starting desktop checks in a new D-Bus session"
+timeout --kill-after=6s 360s dbus-run-session -- python3 -u /experiment/desktop.py

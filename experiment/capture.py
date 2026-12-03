@@ -5,35 +5,40 @@ from pathlib import Path
 import subprocess
 import time
 
-from PIL import Image
+from PIL import Image, ImageChops
 from measure import measure, normalize, record
 
 
 def find_page(im):
-    # Two long horizontal red lines in the PDF frame. The red stamp is much narrower.
-    small = im.convert("RGB")
-    small.thumbnail((800, 800))
-    ratio = im.width / small.width
-    pixels = small.load()
+    # The PDF path's centreline is x=206..717, y=123.780..506.457 points.
+    # Use the middle of each stroke, preserving subpixel positions from the actual display.
+    r, g, b = im.convert("RGB").split()
+    mask = ImageChops.subtract(r, ImageChops.lighter(g, b)).point(lambda v: 255 if v > 80 else 0)
+    data = mask.tobytes()
+    mark = bytes([255])
     bands = []
-    for y in range(small.height):
-        xs = []
-        for x in range(small.width):
-            r, g, b = pixels[x, y]
-            if r > 130 and r - max(g, b) > 64:
-                xs.append(x)
-        if len(xs) < small.width * 0.21:
+    for y in range(im.height):
+        start = y * im.width
+        end = start + im.width
+        n = data.count(mark, start, end)
+        if n < im.width * 0.21:
             continue
         if not bands or y - bands[-1][-1][0] > 3:
             bands.append([])
-        bands[-1].append((y, (xs[0] + xs[-1]) / 2, len(xs)))
+        left = data.find(mark, start, end) - start
+        right = data.rfind(mark, start, end) - start
+        bands[-1].append((y, (left + right + 1) / 2, n))
     if len(bands) != 2:
         return None
-    top, bottom = (max(band, key=lambda row: row[2]) for band in bands)
-    scale = (bottom[0] - top[0]) * ratio / 383
-    cx = (top[1] + bottom[1]) * ratio / 2
+    def centre(band):
+        weight = sum(n for y, x, n in band)
+        return (sum((y+0.5)*n for y,x,n in band) / weight,
+                sum(x*n for y,x,n in band) / weight)
+    top, bottom = (centre(band) for band in bands)
+    scale = (bottom[0] - top[0]) / (506.457-123.780)
+    cx = (top[1] + bottom[1]) / 2
     x0 = cx - 461.5 * scale
-    y0 = top[0] * ratio - 123 * scale
+    y0 = top[0] - 123.780 * scale
     box = tuple(round(n) for n in (x0, y0, x0 + 960*scale, y0 + 540*scale))
     if scale < 0.45 or min(box[:2]) < -5 or box[2] > im.width+5 or box[3] > im.height+5:
         return None

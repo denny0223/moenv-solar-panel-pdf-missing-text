@@ -49,7 +49,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
   docker load -i "$work/image.tar.gz"
 fi
 docker image inspect "$image" --format '{{.Id}}' | grep -Fqx "$image"
-cid=$(docker create --platform linux/amd64 --network none --user 1000 \
+cid=$(docker create --init --tmpfs /tmp/.X11-unix:rw,mode=1777 --platform linux/amd64 --network none --user 1000 \
   -e HOME=/tmp/viewer-home -e XDG_RUNTIME_DIR=/tmp/viewer-runtime \
   -v "$root/experiment:/experiment:ro" -v "$work/source.pdf:/input/source.pdf:ro" \
   "$image" bash /experiment/session.sh)
