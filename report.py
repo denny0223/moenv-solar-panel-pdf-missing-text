@@ -37,7 +37,7 @@ def main():
         repo = os.environ["GITHUB_REPOSITORY"]
         run = os.environ["GITHUB_RUN_ID"]
         sha = os.environ["GITHUB_SHA"]
-        lines += [f"[GitHub Actions 第 {run} 次執行](https://github.com/{repo}/actions/runs/{run}) · "
+        lines += [f"[GitHub Actions 執行紀錄](https://github.com/{repo}/actions/runs/{run}) · "
                   f"[實驗程式 {sha[:10]}](https://github.com/{repo}/tree/{sha})", ""]
     body = []
     tally = dict.fromkeys(RESULTS, 0)
@@ -49,7 +49,7 @@ def main():
         target = assets / series
         target.mkdir(exist_ok=True)
         for path in sorted(source.glob("*")):
-            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"} or path.name == "slide-27.html":
+            if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"} or path.name in {"slide-27.html", "printed-page27.pdf"}:
                 shutil.copy2(path, target / path.name)
         if not any(target.iterdir()):
             (target / "status.txt").write_text("本次工作未取得輸出，詳見 CI 紀錄。\n")
@@ -104,7 +104,8 @@ def main():
         hashes = read_json(target / "hashes.json")
         if hashes.get("input") and hashes.get("copy"):
             equality = "逐位元相同" if hashes["input"] == hashes["copy"] else "位元內容有差異"
-            body += ["", f"此次儲存的副本與輸入檔 {equality}。 " + link("hashes.json", "SHA-256")]
+            body += ["", f"此次儲存的副本與輸入檔{equality}。 " + links([link("hashes.json", "SHA-256"),
+                     link("printed-page27.pdf", "GTK 列印出的第 27 頁 PDF")])]
         body += ["", links([link("container.txt","封存映像與校驗值"), link("packages.tsv","完整套件版本"),
                             link("session.txt","顯示環境"), link("pdf-fonts.txt","原檔內嵌字型"),
                             link("operations.json","操作紀錄"), link("print-dialog.screen.png","列印對話框"),
@@ -141,7 +142,7 @@ def main():
     if html_cases:
         versions = "、".join(f"{distro}（poppler-utils `{v}`）" for _, distro, v in html_cases)
         ex = html_cases[0][0]
-        lines += [f"**可產生相同外觀的操作：** {versions} 執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG。"
+        lines += [f"{versions} 都能重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。**"
                   "PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。"
                   "原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。", ""]
         if (assets/ex/"html.crop.png").exists():
@@ -151,7 +152,7 @@ def main():
     lines += ["容器的 Evince 與獨立渲染對照共 14 項。"+"、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
     lines += [f"QEMU 桌面檢查 1 項。{RESULTS[point]}。", ""]
     if tally["visible"] == len(SERIES) * len(ROWS):
-        lines += ["兩個環境的三種 Evince 操作與獨立渲染對照皆可見目標文字。本輪未重現討論圖中的缺字。", ""]
+        lines += ["在兩個容器環境中，直接開啟原檔、重開儲存的副本、重開列印產生的 PDF，三條 Evince 路徑都保留標題、單位與中央兩個表頭。", ""]
     elif tally["candidate"]:
         lines += ["符合缺字特徵的項目需要以整頁、原始視窗和獨立引擎交叉檢視，再隔離操作與套件版本。", ""]
     else:

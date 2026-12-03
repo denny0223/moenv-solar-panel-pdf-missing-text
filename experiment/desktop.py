@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -119,7 +120,33 @@ def save_table_image(wid):
     dialog = wait_for(lambda: window(r"Save Image"), "Save Image dialog", 8)
     activate(dialog)
     destination = RUN / "table.png"
-    fill_path(destination)
+    key("ctrl+l")
+    key("ctrl+a")
+    command(["xdotool", "type", "--clearmodifiers", str(destination)])
+    # GTK may consume Return to complete the filename. Activate the visible Save button.
+    time.sleep(0.5)
+    def click_save():
+        for app in pyatspi.Registry.getDesktop(0):
+            if not app or (app.name or "").lower() != "evince":
+                continue
+            for top in app:
+                if not top or top.name != "Save Image":
+                    continue
+                def save_button(obj):
+                    return (obj.getRole() == pyatspi.ROLE_PUSH_BUTTON and
+                            (obj.name or "").replace("_", "") == "Save" and
+                            obj.getState().contains(pyatspi.STATE_SENSITIVE))
+                button = pyatspi.findDescendant(top, save_button)
+                if button and button.queryAction().doAction(0):
+                    return True
+        return False
+    try:
+        wait_for(click_save, "accessible Save button", 4)
+    except Exception:
+        geometry = subprocess.check_output(["xdotool", "getwindowgeometry", "--shell", str(int(dialog, 16))], text=True)
+        dim = dict(line.split("=", 1) for line in geometry.splitlines() if "=" in line)
+        command(["xdotool", "mousemove", "--window", str(int(dialog, 16)),
+                 str(int(dim["WIDTH"]) - 47), str(int(dim["HEIGHT"]) - 19), "click", "1"])
     wait_for(lambda: destination.is_file() and destination.stat().st_size > 1000,
              "saved table image")
     with Image.open(destination) as saved:
@@ -207,6 +234,8 @@ def print_file(wid):
     if pages not in (1, 33):
         raise ValueError(f"Unexpected print page count {pages}")
     (OUT / "printed-pdfinfo.txt").write_text(info)
+    if pages == 1:
+        shutil.copyfile(path, OUT / "printed-page27.pdf")
     return path, (1 if pages == 1 else 27)
 
 
