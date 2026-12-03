@@ -1,0 +1,9 @@
+
+echo PAGE27_UID_$(id -u)
+[?2004hroot@ubuntu:/# 
+[?2004l[?2004hroot@ubuntu:/# echo PAGE27_UID_$(id -u)
+[?2004lPAGE27_UID_0
+mkdir -p /tmp/page27-seed && mount -t iso9660 -o ro LABEL=PAGE27 /tmp/page27-seed && python3 /tmp/page27-seed/guest.py
+[?2004hroot@ubuntu:/# mkdir -p /tmp/page27-seed && mount -t iso9660 -o ro LABEL=PAGE27 //tmp/page27-seed && python3 /tmp/page27-seed/guest.py
+[?2004lpython3: can't open file '/tmp/page27-seed/guest.py': [Errno 2] No such file or directory
+[?2004hroot@ubuntu:/# 
