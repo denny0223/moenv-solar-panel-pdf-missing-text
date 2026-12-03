@@ -1,6 +1,6 @@
 # 第 27 頁顯示驗證結果
 
-[GitHub Actions 執行紀錄](https://github.com/denny0223/evince-page27-repro/actions/runs/47159962200) · [實驗程式 90522d082b](https://github.com/denny0223/evince-page27-repro/tree/90522d082bc5686781f93e704e9996dc2604f6ba)
+[GitHub Actions 執行紀錄](https://github.com/denny0223/evince-page27-repro/actions/runs/47162928272) · [實驗程式 a939fa9610](https://github.com/denny0223/evince-page27-repro/tree/a939fa96107ff4b7909aca22e0aba5de58cb7f42)
 
 檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。
 

@@ -1,2 +1,2 @@
-Linux 7.0.0-1018-aws x86_64
+Linux 7.0.0-1020-azure x86_64
 x11/Xvfb; 1440x900; GTK scale 1; LC_ALL=C.UTF-8
