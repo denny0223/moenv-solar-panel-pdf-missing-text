@@ -13,7 +13,7 @@ import traceback
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from capture import capture, find_page
 from measure import TARGETS, measure, normalize, record
@@ -77,16 +77,56 @@ def valid_pdf(path):
                           stderr=subprocess.DEVNULL).returncode == 0
 
 
+def fill_path(path):
+    key("ctrl+l")
+    time.sleep(0.25)
+    key("ctrl+a")
+    command(["xdotool", "type", "--clearmodifiers", str(path)])
+    key("Return")
+
+
+def save_table_image(wid):
+    activate(wid)
+    with Image.open(OUT / "open.screen.png") as screen:
+        box = find_page(screen)
+    if not box:
+        raise RuntimeError("The displayed table could not be located")
+    x0, y0, x1, y1 = box
+    command(["xdotool", "mousemove", str(round(x0 + (x1-x0)*0.32)),
+             str(round(y0 + (y1-y0)*0.54)), "click", "3"])
+    time.sleep(0.35)
+    # The Evince context menu has the mnemonic "_Save Image As…".
+    key("s")
+    dialog = wait_for(lambda: window(r"Save Image"), "Save Image dialog", 8)
+    activate(dialog)
+    destination = RUN / "table.png"
+    fill_path(destination)
+    wait_for(lambda: destination.is_file() and destination.stat().st_size > 1000,
+             "saved table image")
+    with Image.open(destination) as saved:
+        pixels = saved.convert("RGB")
+    command(["pdfimages", "-f", "27", "-l", "27", "-png", str(SOURCE), str(RUN/"embedded")])
+    match = False
+    for candidate in RUN.glob("embedded-*.png"):
+        with Image.open(candidate) as embedded:
+            if embedded.size == pixels.size:
+                match = ImageChops.difference(embedded.convert("RGB"), pixels).getbbox() is None
+                if match:
+                    break
+    pixels.save(OUT / "table-image.png")
+    pixels.crop((0,0,pixels.width,min(pixels.height,130))).save(OUT / "table-image.crop.png")
+    result = {"size":list(pixels.size), "matches_embedded_pixels":match}
+    (OUT / "table-image.json").write_text(json.dumps(result, indent=2)+"\n")
+    if not match:
+        raise RuntimeError("Saved image differs from the embedded images; review pixels")
+
+
 def save_copy(wid):
     activate(wid)
     key("ctrl+s")
     dialog = wait_for(lambda: window(r"Save (As|a Copy)"), "Save As dialog")
     activate(dialog)
-    key("ctrl+l")
-    time.sleep(0.25)
-    key("ctrl+a")
-    command(["xdotool", "type", "--clearmodifiers", str(COPY)])
-    key("Return")
+    fill_path(COPY)
     wait_for(lambda: valid_pdf(COPY), "saved PDF")
     return COPY
 
@@ -226,6 +266,8 @@ def main():
         saved = attempt("save-dialog", lambda: save_copy(original))
         key("Escape")
         printed = attempt("print-dialog", lambda: print_file(original))
+        key("Escape")
+        attempt("table-image", lambda: save_table_image(original))
         key("Escape")
         hashes = {"input": digest(SOURCE)}
         if saved:

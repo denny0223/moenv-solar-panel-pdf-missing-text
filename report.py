@@ -43,11 +43,15 @@ def main():
     tally = dict.fromkeys(RESULTS, 0)
     for series, distro in SERIES.items():
         source = args.input / series
+        if (source / "latest").is_dir():
+            source = source / "latest"
         target = assets / series
         target.mkdir(exist_ok=True)
         for path in sorted(source.glob("*")):
             if path.suffix in {".txt", ".tsv", ".json", ".png", ".sha256"}:
                 shutil.copy2(path, target / path.name)
+        if not any(target.iterdir()):
+            (target / "status.txt").write_text("本次工作未取得輸出，詳見 CI 紀錄。\n")
         versions = {}
         package_file = target / "packages.tsv"
         if package_file.exists():
@@ -77,11 +81,17 @@ def main():
                               link(key+".screen.png", "原始視窗"), link(key+".paper.png", "原始紙面"),
                               link(key+".json", "像素量測")])
             body.append(f"| {desc} | {RESULTS[result]} | {evidence} |")
+        table = read_json(target / "table-image.json")
+        if table:
+            w, h = table["size"]
+            same = "像素與 PDF 內嵌點陣圖完全相同" if table["matches_embedded_pixels"] else "像素有差異"
+            body += ["", f"在表格數值上按右鍵，選擇「另存圖片」得到 {w} × {h} 圖片，{same}。 "
+                     + links([link("table-image.png","另存出的圖片"),link("table-image.crop.png","圖片中的原表頭")])]
         hashes = read_json(target / "hashes.json")
         if hashes.get("input") and hashes.get("copy"):
             equality = "逐位元相同" if hashes["input"] == hashes["copy"] else "位元內容有差異"
             body += ["", f"此次儲存的副本與輸入檔 {equality}。 " + link("hashes.json", "SHA-256")]
-        body += ["", links([link("container.txt","映像與套件快照"), link("packages.tsv","完整套件版本"),
+        body += ["", links([link("container.txt","封存映像與校驗值"), link("packages.tsv","完整套件版本"),
                             link("session.txt","顯示環境"), link("pdf-fonts.txt","原檔內嵌字型"),
                             link("operations.json","操作紀錄"), link("print-dialog.screen.png","列印對話框"),
                             link("calibration.json","判讀校準")]), ""]
@@ -91,8 +101,31 @@ def main():
                 detail = " ".join(str(issue).splitlines())[:200]
                 body.append(f"- `{name}` 執行異常。{detail} " + link(name+".error.screen.png","當時畫面"))
             body.append("")
+    vm = args.input / "vm"
+    vm_dir = assets / "vm"
+    vm_dir.mkdir(exist_ok=True)
+    for file in vm.glob("*"):
+        if file.is_file() and file.suffix in {".png", ".json", ".txt", ".log"}:
+            shutil.copy2(file, vm_dir / file.name)
+    guest = read_json(vm / "guest.json")
+    host = read_json(vm / "host.json")
+    point = read_json(vm / "open.json").get("result", "missing")
+    body += ["## Ubuntu 22.04.5 Desktop Live ISO／QEMU", ""]
+    if guest:
+        packages = guest.get("packages", {})
+        body += [f"客體桌面工作階段為 `{guest.get('session')}`，GTK 使用 `{guest.get('gdk')}`，"
+                 f"Evince `{packages.get('evince')}`、Poppler GLib `{packages.get('libpoppler-glib8')}`。"
+                 f" QEMU 使用 `{host.get('accelerator')}` 與 `{host.get('video')}`。", ""]
+    vm_links = " · ".join(f"[{label}](evidence/vm/{file})" for file,label in
+                         [("open.screen.png","虛擬顯示卡原始畫面"),("open.png","整頁"),
+                          ("open.crop.png","標題與表頭"),("guest.json","客體套件與檔案雜湊"),
+                          ("host.json","ISO 與 QEMU 版本"),("open.json","像素量測"),
+                          ("serial.txt","啟動紀錄")] if (vm_dir/file).exists())
+    body += ["| 操作 | 判定 | 證據 |", "|---|---|---|",
+             f"| 以現場版桌面的 Evince 開啟原檔第 27 頁（簡報模式） | {RESULTS[point]} | {vm_links or '—'} |", ""]
     lines += ["檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。", ""]
-    lines += ["、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
+    lines += ["容器共 14 項。"+"、".join(f"{label} {tally[key]} 項" for key, label in RESULTS.items() if tally[key]) + "。", ""]
+    lines += [f"QEMU 桌面檢查 1 項。{RESULTS[point]}。", ""]
     if tally["visible"] == len(SERIES) * len(ROWS):
         lines += ["兩個環境的三種 Evince 操作與獨立渲染對照皆可見目標文字。本輪未重現討論圖中的缺字。", ""]
     elif tally["candidate"]:
@@ -100,8 +133,8 @@ def main():
     else:
         lines += ["可判讀的組合列於下表。執行失敗與畫面未對準的項目仍待查證。", ""]
     lines += body + ["## 判讀範圍", "",
-        "映像以 amd64 digest 固定，發行版套件取自固定日期的 Ubuntu 快照。桌面路徑為 X11／Xvfb 與 Openbox，解析度 1440 × 900。截圖需包含可定位的紅框，且連續兩張畫面穩定。每個標記都與官方原檔校準過的像素分布比對。", "",
-        "本次檢驗涵蓋未編輯的官方 PDF、GTK 儲存副本與 GTK 檔案列印機輸出。當事人的發行版、套件來源、桌面、顯示卡、原始輸出檔及完整步驟仍待提供。", "",
+        "容器使用 SHA-256 與映像 ID 均固定的 amd64 Ubuntu 封存檔。容器的桌面路徑為 X11／Xvfb 與 Openbox，解析度 1440 × 900。截圖需包含可定位的紅框，且連續兩張畫面穩定。每個標記都與官方原檔校準過的像素分布比對。", "",
+        "本次檢驗涵蓋未編輯的官方 PDF、GTK 儲存副本與 GTK 檔案列印機輸出。QEMU 直接從已驗證的 Ubuntu 桌面 ISO 啟動，客體網路關閉，透過 QEMU 擷取虛擬顯示卡畫面。當事人的發行版、套件來源、桌面、顯示卡、原始輸出檔及完整步驟仍待提供。", "",
         "[官方原檔](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8) · "
         "[Threads 原始回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3) · "
         "[討論對照圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)", ""]

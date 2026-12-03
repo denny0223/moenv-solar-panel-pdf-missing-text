@@ -28,12 +28,33 @@ jobs:
         if: always()
         with:
           name: render-${{ matrix.series }}
-          path: results/${{ matrix.series }}/
+          path: results/${{ matrix.series }}/latest/
+          if-no-files-found: warn
+          retention-days: 30
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install QEMU and ISO utilities
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends qemu-system-x86 xorriso python3-pil
+          if test -e /dev/kvm; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+      - name: Boot stock Ubuntu Desktop and capture its Evince window
+        run: /usr/bin/python3 vm/boot.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: render-vm
+          path: results/vm/
           if-no-files-found: warn
           retention-days: 30
   report:
     if: ${{ !cancelled() }}
-    needs: render
+    needs: [render, desktop]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -46,7 +67,7 @@ jobs:
       - name: Assemble Markdown report and images
         run: |
           mkdir -p results
-          for series in jammy noble; do
+          for series in jammy noble vm; do
             if test -d "downloads/render-$series"; then mv "downloads/render-$series" "results/$series"; fi
           done
           python3 report.py results public
