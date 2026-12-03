@@ -70,4 +70,4 @@ sudo apt-get install qemu-system-x86 xorriso python3-pil curl
 python3 report.py results local-report
 ```
 
-CI 在 pull request 提供報告與 artifacts，在 `main` 發布最新的 `RESULTS.md` 與 `evidence/`。如果取得當時上傳前的圖片或 PDF，最有助於繼續調查的是原檔雜湊、Evince 套件版本及來源，以及從開檔到產圖所按的選單或指令。[歷次 GitHub Actions](https://github.com/denny0223/evince-page27-repro/actions/workflows/verify.yml) · [維護與新增實驗](AGENTS.md)
+CI 在 pull request 提供報告與 artifacts，在 `main` 發布最新的 `RESULTS.md` 與 `evidence/`。如果取得當時上傳前的圖片或 PDF，最有助於繼續調查的是原檔雜湊、Evince 套件版本及來源，以及從開檔到產圖所按的選單或指令。[歷次 GitHub Actions](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/actions/workflows/verify.yml) · [維護與新增實驗](AGENTS.md)
