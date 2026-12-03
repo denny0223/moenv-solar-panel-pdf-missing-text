@@ -1,14 +1,18 @@
 # 第 27 頁顯示驗證結果
 
-[GitHub Actions 執行紀錄](https://github.com/denny0223/evince-page27-repro/actions/runs/47157603615) · [實驗程式 d430d9f925](https://github.com/denny0223/evince-page27-repro/tree/d430d9f9251546ce76f99b7c99904c181c364cc5)
+[GitHub Actions 執行紀錄](https://github.com/denny0223/evince-page27-repro/actions/runs/47159962200) · [實驗程式 90522d082b](https://github.com/denny0223/evince-page27-repro/tree/90522d082bc5686781f93e704e9996dc2604f6ba)
 
 檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。
 
-Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 都能重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。**PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。
+Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 可重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。** PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。
+
+兩個版本產生的背景 PNG 逐位元相同，SHA-256 為 `4c08f17d101ef3ce300f572c5fc9bad7e4387b68e5126055a0938c1548fedaee`。
 
 | 在瀏覽器開啟完整 HTML | 單獨開啟同份 HTML 使用的 PNG |
 |---|---|
 | ![完整 HTML 的表頭](evidence/jammy/html.crop.png) | ![單獨背景圖的表頭](evidence/jammy/slide027.crop.png) |
+
+**為什麼兩個表頭會留白？** 官方 PDF 先畫出自帶表頭的點陣表格，在兩處舊表頭上畫白色矩形，再疊上新的 PDF 文字。HTML 的背景 PNG 保留白色矩形，新表頭和右下角頁碼 27 則寫在 HTML 的文字節點裡。 [內嵌表格的原表頭](evidence/jammy/table-image.crop.png) · [第 27 頁繪圖指令](evidence/jammy/page27.trace.xml) · [HTML 文字](evidence/jammy/html-text.json)
 
 容器的 Evince 與獨立渲染對照共 14 項。文字完整 14 項。
 
@@ -32,11 +36,11 @@ evince `42.3-0ubuntu3.2`、libpoppler-glib8 `22.02.0-2ubuntu0.15`、libcairo2 `1
 
 **Poppler 輸出 HTML。** 單獨開啟背景 PNG 符合四處缺字特徵。HTML 的文字節點保有四處原文。 [瀏覽器中的完整網頁](evidence/jammy/html.screen.png) · [單獨的背景圖](evidence/jammy/slide027.png) · [HTML 原始碼](evidence/jammy/slide-27.html) · [文字節點](evidence/jammy/html-text.json) · [背景像素量測](evidence/jammy/slide027.json) · [瀏覽器版本](evidence/jammy/browser.txt)
 
+在表格數值上按右鍵，選擇「另存圖片」得到 1527 × 611 圖片，像素與 PDF 內嵌點陣圖完全相同。 [另存出的圖片](evidence/jammy/table-image.png) · [圖片中的原表頭](evidence/jammy/table-image.crop.png) · [逐像素比對](evidence/jammy/table-image.json) · [PDF 繪圖順序](evidence/jammy/page27.trace.xml)
+
 此次儲存的副本與輸入檔逐位元相同。 [SHA-256](evidence/jammy/hashes.json) · [GTK 列印出的第 27 頁 PDF](evidence/jammy/printed-page27.pdf)
 
 [封存映像與校驗值](evidence/jammy/container.txt) · [完整套件版本](evidence/jammy/packages.tsv) · [顯示環境](evidence/jammy/session.txt) · [原檔內嵌字型](evidence/jammy/pdf-fonts.txt) · [操作紀錄](evidence/jammy/operations.json) · [列印對話框](evidence/jammy/print-dialog.screen.png) · [判讀校準](evidence/jammy/calibration.json)
-
-- `table-image` 執行異常。Timed out: saved table image [當時畫面](evidence/jammy/table-image.error.screen.png)
 
 ## Ubuntu 24.04
 
@@ -54,11 +58,11 @@ evince `46.3.1-0ubuntu1.1`、libpoppler-glib8t64 `24.02.0-1ubuntu9.11`、libcair
 
 **Poppler 輸出 HTML。** 單獨開啟背景 PNG 符合四處缺字特徵。HTML 的文字節點保有四處原文。 [瀏覽器中的完整網頁](evidence/noble/html.screen.png) · [單獨的背景圖](evidence/noble/slide027.png) · [HTML 原始碼](evidence/noble/slide-27.html) · [文字節點](evidence/noble/html-text.json) · [背景像素量測](evidence/noble/slide027.json) · [瀏覽器版本](evidence/noble/browser.txt)
 
+在表格數值上按右鍵，選擇「另存圖片」得到 1527 × 611 圖片，像素與 PDF 內嵌點陣圖完全相同。 [另存出的圖片](evidence/noble/table-image.png) · [圖片中的原表頭](evidence/noble/table-image.crop.png) · [逐像素比對](evidence/noble/table-image.json) · [PDF 繪圖順序](evidence/noble/page27.trace.xml)
+
 此次儲存的副本與輸入檔逐位元相同。 [SHA-256](evidence/noble/hashes.json) · [GTK 列印出的第 27 頁 PDF](evidence/noble/printed-page27.pdf)
 
 [封存映像與校驗值](evidence/noble/container.txt) · [完整套件版本](evidence/noble/packages.tsv) · [顯示環境](evidence/noble/session.txt) · [原檔內嵌字型](evidence/noble/pdf-fonts.txt) · [操作紀錄](evidence/noble/operations.json) · [列印對話框](evidence/noble/print-dialog.screen.png) · [判讀校準](evidence/noble/calibration.json)
-
-- `table-image` 執行異常。Timed out: saved table image [當時畫面](evidence/noble/table-image.error.screen.png)
 
 ## Ubuntu 22.04.5 Desktop Live ISO／QEMU
 
