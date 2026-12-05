@@ -1,8 +1,10 @@
 # 環境部光電板簡報第 27 頁，為什麼在 Threads 上少了表頭？
 
-**用 Poppler 把官方 PDF 轉成 HTML，再單獨開啟它產生的背景 PNG，就能重現討論圖的缺字特徵。** 投影片標題、單位和中央兩個表頭一起消失，月份、數值、紅框和紅章都在。Ubuntu 22.04 和 24.04 產出的背景 PNG 逐位元相同。
+**江明宗說他用 Evince 在表格上按右鍵「另存圖片」。用環境部現行 PDF 重做，確實會存出內嵌表格，但兩個表頭仍在，紅框和紅章都沒有。** Ubuntu 22.04（Evince 42.3）與 24.04（46.3.1）都得到同一組結果。討論圖的兩個表頭留白，卻保有紅框和紅章。[12 月 5 日回應及兩張附圖](https://www.threads.com/@finjon_kiang/post/DgjMT0CEswj) · [Evince 另存的表格](evidence/jammy/table-image.png)
 
-**直接用 Evince 開啟、儲存 PDF 副本，或列印成 PDF 再開啟，文字都完整。** Evince 42.3 和 46.3.1 都測過這三種操作。從 QEMU 啟動 Ubuntu 22.04.5 官方桌面，以內建的 Evince 42.3 開啟原檔，也看得到表頭。江明宗在討論裡提到 Linux 和 Evince。當時上傳的圖片是否也經過 HTML 轉檔，仍需要上傳前的檔案或實際操作步驟才能確認。
+**歷史快照證實，官網換過附件網址。** 舊網址現在會導向錯誤頁。2026 年 12 月 3 日 08:46 收到下載失敗陳情，同一專區的網頁記錄於 10:34 更新。現行 PDF 內記載的建立與修改時間都是 2025 年 10 月 17 日 15:21:36（台灣時間）。陳情前的 PDF 尚無可逐位元核對的副本，因此無法確定網站恢復下載時有沒有改過內容。[網址、時間、檔案雜湊與查證方法](PROVENANCE.md)
+
+用 Poppler 將現行 PDF 轉成 HTML，再單獨開啟背景 PNG，可以重現討論圖的缺字特徵。這項實驗展示另一種可以產生相同畫面的方法。直接用 Evince 開啟、儲存 PDF 副本、列印成 PDF 或用 QEMU 啟動 Ubuntu 22.04.5 桌面開檔，文字都完整。[完整實驗結果](RESULTS.md)
 
 [完整 CI 報告與並排截圖](RESULTS.md) · [Threads 討論串](https://www.threads.com/share/BrUZrRpiQJ) · [環境部原始 PDF 第 27 頁](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8#page=27)
 
@@ -15,6 +17,7 @@
 1. **2026 年 12 月 2 日，吳山姆（@wuzhaofu1031）提出疑問。** 他質疑流傳圖片曾遭修改，在主文中轉述「另存新檔時誤刪」的說法，追問一般存檔如何只讓局部文字消失。主文附的是有表頭的圖。第二則的手機截圖中，上方「光電毒水比較可怕」配的是缺字圖，下方回覆貼出有表頭的版本。這兩張圖提供了可供複測的差異。[吳山姆主文](https://www.threads.com/@wuzhaofu1031/post/Dgb721lGMCd) · [第二則的對照圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)
 2. **同日，江明宗（@finjon_kiang）回覆他使用 Linux。** 環境部帳號也在主文下提供實驗資料專區。Denny Huang（@denny0223）接著詢問是哪個套件出現這個現象，希望能複測並回報上游。[江明宗的 Linux 回覆](https://www.threads.com/@finjon_kiang/post/Dgb_Fv1kqyT) · [環境部回覆](https://www.threads.com/@moenv.tw/post/DgcJXafkQ6O) · [第一次詢問套件](https://www.threads.com/@denny0223/post/DgcSYZSD43C)
 3. **12 月 3 日 19:00，Denny 再次詢問套件。19:03，江明宗回覆「GNOME Evince 42.3 ?」。** 分享連結指向這則回覆。原文保留了問號，沒有給出發行版、套件來源或從開檔到產圖的步驟。因此本實驗選擇提供 Evince 42.3 的 Ubuntu 22.04 作為候選環境，並用 Ubuntu 24.04 對照。[Denny 的複測請求](https://www.threads.com/@denny0223/post/Dge-PCTGH86) · [江明宗的版本回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3)
+4. **12 月 4 日 01:37，Denny 公開測試檔的 SHA-256。12 月 5 日 10:20，江明宗補充操作。** 他說是在 Evince 對圖片按右鍵另存，當時取得的 PDF 已未保留，又表示現行下載是陳情後放回的。他附了下載失敗的陳情紀錄和選單畫面。前者畫面顯示案件處理中，後者可看到「另存影像為」選項。[Denny 公布雜湊的貼文](https://www.threads.com/@denny0223/post/DgfrvFBko-d) · [江明宗回應與附圖](https://www.threads.com/@finjon_kiang/post/DgjMT0CEswj)
 
 ## 為什麼白塊和數字會一起留下來
 
@@ -70,4 +73,4 @@ sudo apt-get install qemu-system-x86 xorriso python3-pil curl
 python3 report.py results local-report
 ```
 
-CI 在 pull request 提供報告與 artifacts，在 `main` 發布最新的 `RESULTS.md` 與 `evidence/`。如果取得當時上傳前的圖片或 PDF，最有助於繼續調查的是原檔雜湊、Evince 套件版本及來源，以及從開檔到產圖所按的選單或指令。[歷次 GitHub Actions](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/actions/workflows/verify.yml) · [維護與新增實驗](AGENTS.md)
+CI 在 pull request 提供報告與 artifacts，在 `main` 發布最新的 `RESULTS.md` 與 `evidence/`。若取得陳情前的 PDF 或上傳前的圖片，可將其雜湊、嵌入表格及整頁畫面與這份結果比對。[檔案來源調查](PROVENANCE.md) · [歷次 GitHub Actions](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/actions/workflows/verify.yml) · [維護與新增實驗](AGENTS.md)

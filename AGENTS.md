@@ -1,10 +1,11 @@
 # 接手第 27 頁重現實驗
 
-本專案調查環境部光電板簡報第 27 頁在 Threads 一張圖片中為何缺字。目前可穩定重現的是 Poppler 轉成 HTML 後被單獨取出的背景 PNG。所測 Evince 42.3 與 46.3.1 直接開檔、儲存 PDF 副本與列印成 PDF 都保留文字。先讀 README 的討論脈絡，再從結果報告頂端找到對應的程式版本與 CI 執行紀錄。對外說明使用繁體中文。[README](README.md) · [RESULTS.md](RESULTS.md)
+本專案調查環境部光電板簡報第 27 頁在 Threads 一張圖片中為何缺字。江明宗於 2026-12-05 補充，他是在 Evince 對圖片按右鍵另存。現行官方 PDF 在兩個受測版本都匯出自帶表頭的表格點陣圖。Poppler 轉成 HTML 後被單獨取出的背景 PNG 則會重現討論圖的缺字特徵。對外說明使用繁體中文。[調查結論與脈絡](README.md) · [CI 結果](RESULTS.md) · [下載網址與檔案沿革](PROVENANCE.md)
 
 ## 怎麼理解證據
 
 - Threads 主文提出對「另存新檔」的質疑。江明宗自述使用 Linux，對套件的原話是「GNOME Evince 42.3 ?」。引用時保留說話者與問號。Ubuntu 22.04 是實驗選定的候選環境。若要確認歷史事件，需要當時輸出的檔案或具體操作紀錄。[主文與附圖](https://www.threads.com/@wuzhaofu1031/post/Dgb721lGMCd) · [套件回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3)
+- [12 月 5 日回應](https://www.threads.com/@finjon_kiang/post/DgjMT0CEswj)提供了操作與陳情截圖。檢查網站時，保留頁面網址、附件網址、取得時間、伺服器回應與檔案雜湊。網頁 JSON-LD 的修改時間、PDF Info 和 XMP 的文件時間，以及 Internet Archive 的擷取時間，各自指向不同事件。[PROVENANCE.md](PROVENANCE.md) 記錄已找回的舊網址、歷史證據與尚缺的檔案。收到舊檔時，先計算雜湊，與現行檔分開保存，再比較第 27 頁的內嵌表格與完整頁面。
 - 記下操作和取得的檔案。例如 `Ctrl+S` 產生 PDF 副本，`Ctrl+P` 產生列印 PDF，表格右鍵匯出的是內嵌圖片，`pdftohtml -c` 則同時產生排好文字的網頁與背景 PNG。用同一份原檔測這四條路徑，證據各不相同。
 - 本案的缺字特徵是主標題、單位和中央兩個表頭一起消失，同時仍見月份、表身、右側表頭與紅章。`candidate` 只代表畫面符合這組特徵。辨識工具的 `partial` 與 `invalid_frame` 分別表示局部差異與畫面無法判讀，需打開原始截圖核對。報告中的 `missing` 與 `uncalibrated` 表示缺乏可用證據。
 - 檢查正向案例時，將 `html.screen.png`、`slide027.png` 與 `html-text.json` 放在一起看。若兩個版本的 PNG 雜湊相同，能確認的是兩次轉檔結果相同。報告結論應附上對應的版本、操作與證據。
