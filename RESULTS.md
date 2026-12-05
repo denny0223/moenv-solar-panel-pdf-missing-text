@@ -1,10 +1,14 @@
 # 第 27 頁顯示驗證結果
 
-[GitHub Actions 執行紀錄](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/actions/runs/47166081491) · [實驗程式 7e8dd920f7](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/tree/7e8dd920f751b82eef57c6917425b66c904d634a)
+[GitHub Actions 執行紀錄](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/actions/runs/47469912658) · [實驗程式 2fddadab85](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/tree/2fddadab859408f9ff76ee1566dccda5b64324af)
 
 檢驗目標是主標題、單位與中央兩個表頭消失，同一頁的月份、右側表頭、表身和紅章仍清楚可見。
 
-Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 可重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。** PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。原貼文沒有提供轉檔紀錄，當時所用流程仍待確認。
+江明宗說明他在表格上按右鍵「另存圖片」。用本次 PDF 重跑這一步，Ubuntu 22.04／Evince 42.3-0ubuntu3.2（1527 × 611）、Ubuntu 24.04／Evince 46.3.1-0ubuntu1.1（1527 × 611） 輸出的圖片都與內嵌表格逐像素相同。表格裡仍可讀到兩種浸泡液，流傳圖中可見的紅框和紅章位於表格圖片之外。下方各環境有另存出的圖片可供對照。[當事人操作說明](https://www.threads.com/@finjon_kiang/post/DgjMT0CEswj)
+
+本次輸入檔的 [SHA-256](evidence/jammy/input.sha256)、[PDF 文件資訊](evidence/jammy/source-info.txt) 與 [XMP 原文](evidence/jammy/source-xmp.xml) 可交叉核對。網站何時換連結、是否換過檔案內容，另見[官網歷史版本調查](https://github.com/denny0223/moenv-solar-panel-pdf-missing-text/blob/main/PROVENANCE.md)。
+
+Ubuntu 22.04（poppler-utils `22.02.0-2ubuntu0.15`）、Ubuntu 24.04（poppler-utils `24.02.0-1ubuntu9.11`） 可重現這個現象。**執行 `pdftohtml -c` 後，單獨開啟產出的背景 PNG，四處文字就會一起消失。** PDF 文字位於 HTML 的定位段落，背景保有格線、月份、數值與紅章。這組輸出證實一種可能的產圖途徑。當事人自述的操作是 Evince 右鍵另存圖片。
 
 兩個版本產生的背景 PNG 逐位元相同，SHA-256 為 `4c08f17d101ef3ce300f572c5fc9bad7e4387b68e5126055a0938c1548fedaee`。
 
@@ -76,6 +80,6 @@ evince `46.3.1-0ubuntu1.1`、libpoppler-glib8t64 `24.02.0-1ubuntu9.11`、libcair
 
 容器使用 SHA-256 與映像 ID 均固定的 amd64 Ubuntu 封存檔。容器的桌面路徑為 X11／Xvfb 與 Openbox，解析度 1440 × 900。截圖需包含可定位的紅框，且連續兩張畫面穩定。每個標記都與官方原檔校準過的像素分布比對。
 
-本次檢驗涵蓋未編輯的官方 PDF、GTK 儲存副本與 GTK 檔案列印機輸出。QEMU 直接從已驗證的 Ubuntu 桌面 ISO 啟動，客體網路關閉，透過 QEMU 擷取虛擬顯示卡畫面。當事人的發行版、套件來源、桌面、顯示卡、原始輸出檔及完整步驟仍待提供。
+本次檢驗涵蓋現行官方 PDF、Evince 右鍵另存圖片、GTK 儲存副本與 GTK 檔案列印機輸出。QEMU 從已核驗的 Ubuntu 桌面 ISO 啟動，透過虛擬顯示卡擷取畫面。能否將實驗結果歸因到當時的上傳，取決於當事人的 PDF 或上傳前圖片能否與測試樣本比對。
 
 [官方原檔](https://service.moenv.gov.tw/File/Get/moenv/zh-tw/A5GvquN2o227mX8) · [Threads 原始回覆](https://www.threads.com/@finjon_kiang/post/Dge-lIPktM3) · [討論對照圖](https://www.threads.com/@wuzhaofu1031/post/Dgb969mGPaW/media)

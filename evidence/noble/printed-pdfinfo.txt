@@ -1,5 +1,5 @@
 Producer:        cairo 1.18.0 (https://cairographics.org)
-CreationDate:    Thu Dec  3 17:46:28 2026 UTC
+CreationDate:    Sat Dec  5 02:51:29 2026 UTC
 Custom Metadata: no
 Metadata Stream: no
 Tagged:          no
@@ -11,6 +11,6 @@ Pages:           1
 Encrypted:       no
 Page size:       960 x 540 pts
 Page rot:        0
-File size:       306493 bytes
+File size:       306492 bytes
 Optimized:       no
 PDF version:     1.7

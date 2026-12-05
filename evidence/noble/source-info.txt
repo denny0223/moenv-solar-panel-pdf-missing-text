@@ -1,0 +1,21 @@
+Title:           PowerPoint 簡報
+Keywords:        31288
+Author:          CarlosCS
+Creator:         Microsoft® PowerPoint® LTSC
+Producer:        Microsoft® PowerPoint® LTSC
+CreationDate:    D:20251017152136+08'00'
+ModDate:         D:20251017152136+08'00'
+Custom Metadata: no
+Metadata Stream: yes
+Tagged:          yes
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           33
+Encrypted:       no
+Page size:       960 x 540 pts
+Page rot:        0
+File size:       6290158 bytes
+Optimized:       no
+PDF version:     1.7
